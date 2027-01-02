@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lomi&#39;s Lair — server stats</title>
+<style>
+:root{--bg:#0b0f14;--card:#121820;--line:#1f2937;--fg:#e6edf3;--mut:#8b98a9;
+--acc:#58a6ff;--ok:#3fb950;--warn:#f0883e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+h2{font-size:13px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);font-weight:600}
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.ico{width:54px;height:54px;border-radius:14px;background:var(--card);object-fit:cover}
+.sub{color:var(--mut);font-size:13px;margin:4px 0 0}
+.cov{margin-left:auto;font-size:12px;color:var(--mut);border:1px solid var(--line);
+border-radius:999px;padding:5px 11px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}`n@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}`n@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.kpi span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+.row2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.row2 .card{margin-bottom:20px}
+@media(max-width:860px){.row2{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.heat{max-width:520px}
+.note{color:var(--mut);font-size:12px;margin:12px 0 0}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px}
+.bn{width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.bt{flex:1;height:7px;background:#0b0f14;border-radius:99px;overflow:hidden}
+.bt i{display:block;height:100%;background:linear-gradient(90deg,#1f6feb,#58a6ff);border-radius:99px}
+.bar b{width:64px;text-align:right;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;
+letter-spacing:.07em;padding:0 10px 8px;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{color:var(--fg)}
+td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#0e141b}
+td:first-child{color:var(--mut)}
+.av{width:22px;height:22px;border-radius:50%;background:#0b0f14;object-fit:cover;flex:none}
+.who{display:inline-flex;align-items:center;gap:8px}
+.mini{display:inline-block;width:70px;height:5px;background:#0b0f14;border-radius:99px;vertical-align:middle;margin-right:7px;overflow:hidden}
+.mini i{display:block;height:100%;background:#3fb950;border-radius:99px}
+input#q{float:right;background:#0b0f14;border:1px solid var(--line);color:var(--fg);
+border-radius:8px;padding:5px 10px;font-size:12px;width:150px;text-transform:none;letter-spacing:0}
+.cloud{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:baseline;line-height:1.05;padding:2px 0}
+.cloud span{color:var(--acc);white-space:nowrap}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.emojis div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);
+background:#0b0f14;border-radius:8px;padding:6px 9px}
+.emojis b{color:var(--fg);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:44px 24px;text-align:center}
+.empty h2{margin-bottom:8px}
+.empty p{color:var(--mut);margin:0;font-size:14px}
+footer{color:var(--mut);font-size:12px;margin-top:34px;line-height:1.7;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<header class="hdr">
+  <img class="ico" src="https://cdn.discordapp.com/icons/956942809984806933/8bada42ba55e181d899d71dbd928282b.png?size=96" alt="" width="54" height="54" loading="lazy">
+  <div>
+    <h1>Lomi&#39;s Lair</h1>
+    <p class="sub">29 Nov 2026 → 3 Jan 2027 · 25 active members · 229 members in server</p>
+  </div>
+  <div class="cov" title="Share of tracked time the collector was actually running">collector up 95%</div>
+</header>
+
+
+<section class="kpis">
+  <div class="kpi"><b>278</b><span>messages</span></div>
+  <div class="kpi"><b>25</b><span>active members</span></div>
+  <div class="kpi"><b>36</b><span>days tracked</span></div>
+  <div class="kpi"><b>7</b><span>avg / day</span></div>
+  <div class="kpi"><b>51</b><span>avg chars</span></div>
+  <div class="kpi"><b>15.5%</b><span>with links</span></div>
+</section>
+
+<section class="card">
+  <h2>Messages per day</h2>
+  <div class="chart"><svg viewBox="0 0 1000 260" role="img" aria-label="Messages per day, with a 7-day average line"><rect x="32.7" y="14.0" width="26.7" height="220.0" fill="#f85149" opacity="0.12"/><rect x="966.7" y="14.0" width="26.7" height="220.0" fill="#f85149" opacity="0.12"/><rect x="36.4" y="228.5" width="19.2" height="5.5" fill="#58a6ff" opacity="0.22"/><rect x="63.1" y="212.0" width="19.2" height="22.0" fill="#58a6ff" opacity="0.22"/><rect x="89.8" y="217.5" width="19.2" height="16.5" fill="#58a6ff" opacity="0.22"/><rect x="116.5" y="195.5" width="19.2" height="38.5" fill="#58a6ff" opacity="0.22"/><rect x="143.1" y="201.0" width="19.2" height="33.0" fill="#58a6ff" opacity="0.22"/><rect x="169.8" y="190.0" width="19.2" height="44.0" fill="#58a6ff" opacity="0.22"/><rect x="196.5" y="195.5" width="19.2" height="38.5" fill="#58a6ff" opacity="0.22"/><rect x="223.2" y="195.5" width="19.2" height="38.5" fill="#58a6ff" opacity="0.22"/><rect x="249.9" y="162.5" width="19.2" height="71.5" fill="#58a6ff" opacity="0.22"/><rect x="276.6" y="146.0" width="19.2" height="88.0" fill="#58a6ff" opacity="0.22"/><rect x="303.3" y="179.0" width="19.2" height="55.0" fill="#58a6ff" opacity="0.22"/><rect x="329.9" y="212.0" width="19.2" height="22.0" fill="#58a6ff" opacity="0.22"/><rect x="356.6" y="212.0" width="19.2" height="22.0" fill="#58a6ff" opacity="0.22"/><rect x="383.3" y="217.5" width="19.2" height="16.5" fill="#58a6ff" opacity="0.22"/><rect x="410.0" y="228.5" width="19.2" height="5.5" fill="#58a6ff" opacity="0.22"/><rect x="436.7" y="228.5" width="19.2" height="5.5" fill="#58a6ff" opacity="0.22"/><rect x="463.4" y="195.5" width="19.2" height="38.5" fill="#58a6ff" opacity="0.22"/><rect x="490.1" y="173.5" width="19.2" height="60.5" fill="#58a6ff" opacity="0.22"/><rect x="516.7" y="217.5" width="19.2" height="16.5" fill="#58a6ff" opacity="0.22"/><rect x="543.4" y="201.0" width="19.2" height="33.0" fill="#58a6ff" opacity="0.22"/><rect x="570.1" y="212.0" width="19.2" height="22.0" fill="#58a6ff" opacity="0.22"/><rect x="596.8" y="190.0" width="19.2" height="44.0" fill="#58a6ff" opacity="0.22"/><rect x="623.5" y="190.0" width="19.2" height="44.0" fill="#58a6ff" opacity="0.22"/><rect x="650.2" y="184.5" width="19.2" height="49.5" fill="#58a6ff" opacity="0.22"/><rect x="676.9" y="102.0" width="19.2" height="132.0" fill="#58a6ff" opacity="0.22"/><rect x="703.5" y="118.5" width="19.2" height="115.5" fill="#58a6ff" opacity="0.22"/><rect x="730.2" y="157.0" width="19.2" height="77.0" fill="#58a6ff" opacity="0.22"/><rect x="756.9" y="212.0" width="19.2" height="22.0" fill="#58a6ff" opacity="0.22"/><rect x="783.6" y="184.5" width="19.2" height="49.5" fill="#58a6ff" opacity="0.22"/><rect x="810.3" y="228.5" width="19.2" height="5.5" fill="#58a6ff" opacity="0.22"/><rect x="837.0" y="228.5" width="19.2" height="5.5" fill="#58a6ff" opacity="0.22"/><rect x="863.7" y="206.5" width="19.2" height="27.5" fill="#58a6ff" opacity="0.22"/><rect x="890.3" y="140.5" width="19.2" height="93.5" fill="#58a6ff" opacity="0.22"/><rect x="917.0" y="91.0" width="19.2" height="143.0" fill="#58a6ff" opacity="0.22"/><rect x="943.7" y="223.0" width="19.2" height="11.0" fill="#58a6ff" opacity="0.22"/><rect x="970.4" y="217.5" width="19.2" height="16.5" fill="#58a6ff" opacity="0.22"/><line x1="46.0" y1="14.0" x2="980.0" y2="14.0" stroke="currentColor" stroke-opacity="0.10" vector-effect="non-scaling-stroke"/><text x="40.0" y="17.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">40</text><line x1="46.0" y1="69.0" x2="980.0" y2="69.0" stroke="currentColor" stroke-opacity="0.10" vector-effect="non-scaling-stroke"/><text x="40.0" y="72.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">30</text><line x1="46.0" y1="124.0" x2="980.0" y2="124.0" stroke="currentColor" stroke-opacity="0.10" vector-effect="non-scaling-stroke"/><text x="40.0" y="127.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">20</text><line x1="46.0" y1="179.0" x2="980.0" y2="179.0" stroke="currentColor" stroke-opacity="0.10" vector-effect="non-scaling-stroke"/><text x="40.0" y="182.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">10</text><line x1="46.0" y1="234.0" x2="980.0" y2="234.0" stroke="currentColor" stroke-opacity="0.10" vector-effect="non-scaling-stroke"/><text x="40.0" y="237.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">0</text><path d="M46.0,228.5 L72.7,220.2 L99.4,219.3 L126.1,213.4 L152.7,210.9 L179.4,207.4 L206.1,205.7 L232.8,201.0 L259.5,193.9 L286.2,183.7 L312.9,181.4 L339.5,182.9 L366.2,186.1 L392.9,189.2 L419.6,193.9 L446.3,203.4 L473.0,210.4 L499.7,209.6 L526.3,210.4 L553.0,208.9 L579.7,208.1 L606.4,202.6 L633.1,197.1 L659.8,195.5 L686.5,185.3 L713.1,171.1 L739.8,164.9 L766.5,164.9 L793.2,164.1 L819.9,169.6 L846.6,175.9 L873.3,190.8 L899.9,193.9 L926.6,184.5 L953.3,186.1 L980.0,190.8 L980.0,234.0 L46.0,234.0 Z" fill="#58a6ff" fill-opacity="0.16"/><path d="M46.0,228.5 L72.7,220.2 L99.4,219.3 L126.1,213.4 L152.7,210.9 L179.4,207.4 L206.1,205.7 L232.8,201.0 L259.5,193.9 L286.2,183.7 L312.9,181.4 L339.5,182.9 L366.2,186.1 L392.9,189.2 L419.6,193.9 L446.3,203.4 L473.0,210.4 L499.7,209.6 L526.3,210.4 L553.0,208.9 L579.7,208.1 L606.4,202.6 L633.1,197.1 L659.8,195.5 L686.5,185.3 L713.1,171.1 L739.8,164.9 L766.5,164.9 L793.2,164.1 L819.9,169.6 L846.6,175.9 L873.3,190.8 L899.9,193.9 L926.6,184.5 L953.3,186.1 L980.0,190.8" fill="none" stroke="#58a6ff" stroke-width="1.8" vector-effect="non-scaling-stroke"/><rect x="32.7" y="14.0" width="26.7" height="220.0" fill="transparent"><title>29 Nov: 1 messages · collector up 42%</title></rect><rect x="59.3" y="14.0" width="26.7" height="220.0" fill="transparent"><title>30 Nov: 4 messages · collector up 100%</title></rect><rect x="86.0" y="14.0" width="26.7" height="220.0" fill="transparent"><title>1 Dec: 3 messages · collector up 100%</title></rect><rect x="112.7" y="14.0" width="26.7" height="220.0" fill="transparent"><title>2 Dec: 7 messages · collector up 100%</title></rect><rect x="139.4" y="14.0" width="26.7" height="220.0" fill="transparent"><title>3 Dec: 6 messages · collector up 100%</title></rect><rect x="166.1" y="14.0" width="26.7" height="220.0" fill="transparent"><title>4 Dec: 8 messages · collector up 100%</title></rect><rect x="192.8" y="14.0" width="26.7" height="220.0" fill="transparent"><title>5 Dec: 7 messages · collector up 100%</title></rect><rect x="219.5" y="14.0" width="26.7" height="220.0" fill="transparent"><title>6 Dec: 7 messages · collector up 100%</title></rect><rect x="246.1" y="14.0" width="26.7" height="220.0" fill="transparent"><title>7 Dec: 13 messages · collector up 100%</title></rect><rect x="272.8" y="14.0" width="26.7" height="220.0" fill="transparent"><title>8 Dec: 16 messages · collector up 100%</title></rect><rect x="299.5" y="14.0" width="26.7" height="220.0" fill="transparent"><title>9 Dec: 10 messages · collector up 100%</title></rect><rect x="326.2" y="14.0" width="26.7" height="220.0" fill="transparent"><title>10 Dec: 4 messages · collector up 100%</title></rect><rect x="352.9" y="14.0" width="26.7" height="220.0" fill="transparent"><title>11 Dec: 4 messages · collector up 100%</title></rect><rect x="379.6" y="14.0" width="26.7" height="220.0" fill="transparent"><title>12 Dec: 3 messages · collector up 100%</title></rect><rect x="406.3" y="14.0" width="26.7" height="220.0" fill="transparent"><title>13 Dec: 1 messages · collector up 100%</title></rect><rect x="432.9" y="14.0" width="26.7" height="220.0" fill="transparent"><title>14 Dec: 1 messages · collector up 100%</title></rect><rect x="459.6" y="14.0" width="26.7" height="220.0" fill="transparent"><title>15 Dec: 7 messages · collector up 100%</title></rect><rect x="486.3" y="14.0" width="26.7" height="220.0" fill="transparent"><title>16 Dec: 11 messages · collector up 100%</title></rect><rect x="513.0" y="14.0" width="26.7" height="220.0" fill="transparent"><title>17 Dec: 3 messages · collector up 100%</title></rect><rect x="539.7" y="14.0" width="26.7" height="220.0" fill="transparent"><title>18 Dec: 6 messages · collector up 100%</title></rect><rect x="566.4" y="14.0" width="26.7" height="220.0" fill="transparent"><title>19 Dec: 4 messages · collector up 100%</title></rect><rect x="593.1" y="14.0" width="26.7" height="220.0" fill="transparent"><title>20 Dec: 8 messages · collector up 100%</title></rect><rect x="619.7" y="14.0" width="26.7" height="220.0" fill="transparent"><title>21 Dec: 8 messages · collector up 100%</title></rect><rect x="646.4" y="14.0" width="26.7" height="220.0" fill="transparent"><title>22 Dec: 9 messages · collector up 100%</title></rect><rect x="673.1" y="14.0" width="26.7" height="220.0" fill="transparent"><title>23 Dec: 24 messages · collector up 100%</title></rect><rect x="699.8" y="14.0" width="26.7" height="220.0" fill="transparent"><title>24 Dec: 21 messages · collector up 100%</title></rect><rect x="726.5" y="14.0" width="26.7" height="220.0" fill="transparent"><title>25 Dec: 14 messages · collector up 100%</title></rect><rect x="753.2" y="14.0" width="26.7" height="220.0" fill="transparent"><title>26 Dec: 4 messages · collector up 100%</title></rect><rect x="779.9" y="14.0" width="26.7" height="220.0" fill="transparent"><title>27 Dec: 9 messages · collector up 100%</title></rect><rect x="806.5" y="14.0" width="26.7" height="220.0" fill="transparent"><title>28 Dec: 1 messages · collector up 100%</title></rect><rect x="833.2" y="14.0" width="26.7" height="220.0" fill="transparent"><title>29 Dec: 1 messages · collector up 100%</title></rect><rect x="859.9" y="14.0" width="26.7" height="220.0" fill="transparent"><title>30 Dec: 5 messages · collector up 100%</title></rect><rect x="886.6" y="14.0" width="26.7" height="220.0" fill="transparent"><title>31 Dec: 17 messages · collector up 100%</title></rect><rect x="913.3" y="14.0" width="26.7" height="220.0" fill="transparent"><title>1 Jan: 26 messages · collector up 100%</title></rect><rect x="940.0" y="14.0" width="26.7" height="220.0" fill="transparent"><title>2 Jan: 2 messages · collector up 100%</title></rect><rect x="966.7" y="14.0" width="26.7" height="220.0" fill="transparent"><title>3 Jan: 3 messages · collector up 11%</title></rect><text x="46.0" y="252.0" fill="currentColor" opacity="0.55" font-size="10">29 Nov</text><text x="980.0" y="252.0" fill="currentColor" opacity="0.55" font-size="10" text-anchor="end">3 Jan</text></svg></div>
+  <p class="note">22.3% of messages carried a file · 10.4% were replies. Red bands mark days the collector was offline — those counts are incomplete, not quiet.</p>
+</section>
+
+<div class="row2">
+  <section class="card">
+    <h2>When people talk <span style="text-transform:none;letter-spacing:0">(local time)</span></h2>
+    <div class="chart"><svg viewBox="0 0 420 130" role="img" aria-label="Activity by weekday and hour" class="heat"><text x="0" y="29.0" font-size="9" fill="currentColor" opacity="0.55">Sun</text><rect x="30.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Sun 00:00 — 3 messages</title></rect><rect x="45.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 01:00 — 0 messages</title></rect><rect x="60.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 02:00 — 0 messages</title></rect><rect x="75.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sun 03:00 — 2 messages</title></rect><rect x="90.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 04:00 — 0 messages</title></rect><rect x="105.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sun 05:00 — 1 messages</title></rect><rect x="120.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 06:00 — 0 messages</title></rect><rect x="135.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sun 07:00 — 1 messages</title></rect><rect x="150.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Sun 08:00 — 4 messages</title></rect><rect x="165.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sun 09:00 — 1 messages</title></rect><rect x="180.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 10:00 — 0 messages</title></rect><rect x="195.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Sun 11:00 — 3 messages</title></rect><rect x="210.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 12:00 — 0 messages</title></rect><rect x="225.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 13:00 — 0 messages</title></rect><rect x="240.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Sun 14:00 — 3 messages</title></rect><rect x="255.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 15:00 — 0 messages</title></rect><rect x="270.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.26"><title>Sun 16:00 — 5 messages</title></rect><rect x="285.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sun 17:00 — 1 messages</title></rect><rect x="300.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sun 18:00 — 1 messages</title></rect><rect x="315.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sun 19:00 — 2 messages</title></rect><rect x="330.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sun 20:00 — 2 messages</title></rect><rect x="345.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 21:00 — 0 messages</title></rect><rect x="360.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 22:00 — 0 messages</title></rect><rect x="375.0" y="14.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sun 23:00 — 0 messages</title></rect><text x="0" y="44.0" font-size="9" fill="currentColor" opacity="0.55">Mon</text><rect x="30.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 00:00 — 0 messages</title></rect><rect x="45.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 01:00 — 0 messages</title></rect><rect x="60.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 02:00 — 0 messages</title></rect><rect x="75.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 03:00 — 1 messages</title></rect><rect x="90.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 04:00 — 1 messages</title></rect><rect x="105.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 05:00 — 1 messages</title></rect><rect x="120.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 06:00 — 0 messages</title></rect><rect x="135.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 07:00 — 1 messages</title></rect><rect x="150.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 08:00 — 1 messages</title></rect><rect x="165.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 09:00 — 0 messages</title></rect><rect x="180.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 10:00 — 0 messages</title></rect><rect x="195.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Mon 11:00 — 4 messages</title></rect><rect x="210.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 12:00 — 1 messages</title></rect><rect x="225.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Mon 13:00 — 2 messages</title></rect><rect x="240.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Mon 14:00 — 2 messages</title></rect><rect x="255.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 15:00 — 0 messages</title></rect><rect x="270.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Mon 16:00 — 3 messages</title></rect><rect x="285.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Mon 17:00 — 3 messages</title></rect><rect x="300.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Mon 18:00 — 2 messages</title></rect><rect x="315.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 19:00 — 0 messages</title></rect><rect x="330.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Mon 20:00 — 4 messages</title></rect><rect x="345.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Mon 21:00 — 1 messages</title></rect><rect x="360.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 22:00 — 0 messages</title></rect><rect x="375.0" y="29.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Mon 23:00 — 0 messages</title></rect><text x="0" y="59.0" font-size="9" fill="currentColor" opacity="0.55">Tue</text><rect x="30.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Tue 00:00 — 2 messages</title></rect><rect x="45.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Tue 01:00 — 1 messages</title></rect><rect x="60.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 02:00 — 0 messages</title></rect><rect x="75.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 03:00 — 0 messages</title></rect><rect x="90.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 04:00 — 0 messages</title></rect><rect x="105.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Tue 05:00 — 1 messages</title></rect><rect x="120.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 06:00 — 0 messages</title></rect><rect x="135.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 07:00 — 0 messages</title></rect><rect x="150.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Tue 08:00 — 1 messages</title></rect><rect x="165.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 09:00 — 0 messages</title></rect><rect x="180.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 10:00 — 0 messages</title></rect><rect x="195.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.29"><title>Tue 11:00 — 6 messages</title></rect><rect x="210.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.29"><title>Tue 12:00 — 6 messages</title></rect><rect x="225.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 13:00 — 0 messages</title></rect><rect x="240.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Tue 14:00 — 2 messages</title></rect><rect x="255.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Tue 15:00 — 4 messages</title></rect><rect x="270.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Tue 16:00 — 1 messages</title></rect><rect x="285.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Tue 17:00 — 4 messages</title></rect><rect x="300.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Tue 18:00 — 3 messages</title></rect><rect x="315.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Tue 19:00 — 4 messages</title></rect><rect x="330.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Tue 20:00 — 1 messages</title></rect><rect x="345.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 21:00 — 0 messages</title></rect><rect x="360.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 22:00 — 0 messages</title></rect><rect x="375.0" y="44.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Tue 23:00 — 0 messages</title></rect><text x="0" y="74.0" font-size="9" fill="currentColor" opacity="0.55">Wed</text><rect x="30.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Wed 00:00 — 0 messages</title></rect><rect x="45.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Wed 01:00 — 3 messages</title></rect><rect x="60.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Wed 02:00 — 2 messages</title></rect><rect x="75.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Wed 03:00 — 0 messages</title></rect><rect x="90.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Wed 04:00 — 0 messages</title></rect><rect x="105.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Wed 05:00 — 0 messages</title></rect><rect x="120.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 06:00 — 1 messages</title></rect><rect x="135.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Wed 07:00 — 2 messages</title></rect><rect x="150.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 08:00 — 1 messages</title></rect><rect x="165.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Wed 09:00 — 3 messages</title></rect><rect x="180.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Wed 10:00 — 2 messages</title></rect><rect x="195.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Wed 11:00 — 0 messages</title></rect><rect x="210.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.33"><title>Wed 12:00 — 7 messages</title></rect><rect x="225.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.26"><title>Wed 13:00 — 5 messages</title></rect><rect x="240.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Wed 14:00 — 2 messages</title></rect><rect x="255.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 15:00 — 1 messages</title></rect><rect x="270.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 16:00 — 1 messages</title></rect><rect x="285.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 17:00 — 1 messages</title></rect><rect x="300.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Wed 18:00 — 4 messages</title></rect><rect x="315.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.65"><title>Wed 19:00 — 15 messages</title></rect><rect x="330.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Wed 20:00 — 3 messages</title></rect><rect x="345.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 21:00 — 1 messages</title></rect><rect x="360.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Wed 22:00 — 2 messages</title></rect><rect x="375.0" y="59.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Wed 23:00 — 1 messages</title></rect><text x="0" y="89.0" font-size="9" fill="currentColor" opacity="0.55">Thu</text><rect x="30.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 00:00 — 2 messages</title></rect><rect x="45.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 01:00 — 2 messages</title></rect><rect x="60.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 02:00 — 2 messages</title></rect><rect x="75.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Thu 03:00 — 1 messages</title></rect><rect x="90.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Thu 04:00 — 3 messages</title></rect><rect x="105.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 05:00 — 2 messages</title></rect><rect x="120.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 06:00 — 0 messages</title></rect><rect x="135.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 07:00 — 0 messages</title></rect><rect x="150.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 08:00 — 0 messages</title></rect><rect x="165.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 09:00 — 0 messages</title></rect><rect x="180.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 10:00 — 0 messages</title></rect><rect x="195.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.29"><title>Thu 11:00 — 6 messages</title></rect><rect x="210.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 12:00 — 0 messages</title></rect><rect x="225.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.33"><title>Thu 13:00 — 7 messages</title></rect><rect x="240.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Thu 14:00 — 3 messages</title></rect><rect x="255.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.26"><title>Thu 15:00 — 5 messages</title></rect><rect x="270.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.29"><title>Thu 16:00 — 6 messages</title></rect><rect x="285.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 17:00 — 2 messages</title></rect><rect x="300.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Thu 18:00 — 1 messages</title></rect><rect x="315.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 19:00 — 2 messages</title></rect><rect x="330.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 20:00 — 2 messages</title></rect><rect x="345.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Thu 21:00 — 0 messages</title></rect><rect x="360.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Thu 22:00 — 2 messages</title></rect><rect x="375.0" y="74.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Thu 23:00 — 3 messages</title></rect><text x="0" y="104.0" font-size="9" fill="currentColor" opacity="0.55">Fri</text><rect x="30.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.96"><title>Fri 00:00 — 23 messages</title></rect><rect x="45.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 01:00 — 0 messages</title></rect><rect x="60.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 02:00 — 0 messages</title></rect><rect x="75.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 03:00 — 1 messages</title></rect><rect x="90.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 04:00 — 1 messages</title></rect><rect x="105.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 05:00 — 1 messages</title></rect><rect x="120.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 06:00 — 1 messages</title></rect><rect x="135.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 07:00 — 0 messages</title></rect><rect x="150.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 08:00 — 0 messages</title></rect><rect x="165.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 09:00 — 0 messages</title></rect><rect x="180.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 10:00 — 0 messages</title></rect><rect x="195.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Fri 11:00 — 4 messages</title></rect><rect x="210.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 12:00 — 0 messages</title></rect><rect x="225.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 13:00 — 1 messages</title></rect><rect x="240.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 14:00 — 1 messages</title></rect><rect x="255.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Fri 15:00 — 0 messages</title></rect><rect x="270.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 16:00 — 1 messages</title></rect><rect x="285.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 17:00 — 1 messages</title></rect><rect x="300.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Fri 18:00 — 2 messages</title></rect><rect x="315.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Fri 19:00 — 4 messages</title></rect><rect x="330.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Fri 20:00 — 2 messages</title></rect><rect x="345.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.53"><title>Fri 21:00 — 12 messages</title></rect><rect x="360.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Fri 22:00 — 1 messages</title></rect><rect x="375.0" y="89.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Fri 23:00 — 2 messages</title></rect><text x="0" y="119.0" font-size="9" fill="currentColor" opacity="0.55">Sat</text><rect x="30.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 00:00 — 1 messages</title></rect><rect x="45.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 01:00 — 1 messages</title></rect><rect x="60.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 02:00 — 1 messages</title></rect><rect x="75.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 03:00 — 0 messages</title></rect><rect x="90.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sat 04:00 — 2 messages</title></rect><rect x="105.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.18"><title>Sat 05:00 — 3 messages</title></rect><rect x="120.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 06:00 — 0 messages</title></rect><rect x="135.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 07:00 — 1 messages</title></rect><rect x="150.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 08:00 — 1 messages</title></rect><rect x="165.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 09:00 — 0 messages</title></rect><rect x="180.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 10:00 — 0 messages</title></rect><rect x="195.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 11:00 — 0 messages</title></rect><rect x="210.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.22"><title>Sat 12:00 — 4 messages</title></rect><rect x="225.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 13:00 — 0 messages</title></rect><rect x="240.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sat 14:00 — 2 messages</title></rect><rect x="255.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 15:00 — 0 messages</title></rect><rect x="270.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 16:00 — 0 messages</title></rect><rect x="285.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 17:00 — 0 messages</title></rect><rect x="300.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.14"><title>Sat 18:00 — 2 messages</title></rect><rect x="315.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 19:00 — 0 messages</title></rect><rect x="330.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 20:00 — 0 messages</title></rect><rect x="345.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.06"><title>Sat 21:00 — 0 messages</title></rect><rect x="360.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 22:00 — 1 messages</title></rect><rect x="375.0" y="104.0" width="13" height="13" rx="2" fill="#58a6ff" opacity="0.10"><title>Sat 23:00 — 1 messages</title></rect><text x="30.0" y="126" font-size="9" fill="currentColor" opacity="0.55">00</text><text x="120.0" y="126" font-size="9" fill="currentColor" opacity="0.55">06</text><text x="210.0" y="126" font-size="9" fill="currentColor" opacity="0.55">12</text><text x="300.0" y="126" font-size="9" fill="currentColor" opacity="0.55">18</text></svg></div>
+  </section>
+  <section class="card">
+    <h2>Top channels</h2>
+    <div class="bar"><span class="bn" title="🥘・general-wok">🥘・general-wok</span><span class="bt"><i style="width:100.0%"></i></span><b>182</b></div><div class="bar"><span class="bn" title="🔥・spicy-noods">🔥・spicy-noods</span><span class="bt"><i style="width:18.7%"></i></span><b>34</b></div><div class="bar"><span class="bn" title="🐄・moosic">🐄・moosic</span><span class="bt"><i style="width:12.1%"></i></span><b>22</b></div><div class="bar"><span class="bn" title="📕・wordle">📕・wordle</span><span class="bt"><i style="width:7.1%"></i></span><b>13</b></div><div class="bar"><span class="bn" title="💿・art-sharing">💿・art-sharing</span><span class="bt"><i style="width:4.9%"></i></span><b>9</b></div><div class="bar"><span class="bn" title="🤪・lomemes">🤪・lomemes</span><span class="bt"><i style="width:4.4%"></i></span><b>8</b></div><div class="bar"><span class="bn" title="🔴・live-chat">🔴・live-chat</span><span class="bt"><i style="width:1.6%"></i></span><b>3</b></div><div class="bar"><span class="bn" title="🍜・lomifuds">🍜・lomifuds</span><span class="bt"><i style="width:1.1%"></i></span><b>2</b></div><div class="bar"><span class="bn" title="🎮・gaming">🎮・gaming</span><span class="bt"><i style="width:1.1%"></i></span><b>2</b></div><div class="bar"><span class="bn" title="🎨・lomillust">🎨・lomillust</span><span class="bt"><i style="width:1.1%"></i></span><b>2</b></div><div class="bar"><span class="bn" title="🚪・entrance">🚪・entrance</span><span class="bt"><i style="width:0.5%"></i></span><b>1</b></div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Members <input id="q" placeholder="filter" aria-label="filter members"></h2>
+  <table id="mt">
+    <thead><tr>
+      <th class="num" data-k="0">#</th>
+      <th data-k="1">member</th>
+      <th class="num" data-k="2">messages</th>
+      <th data-k="3">share</th>
+      <th class="num" data-k="4">avg chars</th>
+    </tr></thead>
+    <tbody>
+    
+      <tr>
+        <td class="num">3</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/323475672557158400/2537532ba974379c789a95ae5b8d99a4.png?size=64" alt="" width="22" height="22" loading="lazy">JoPa***</span></td>
+        <td class="num">83</td>
+        <td><span class="mini"><i style="width:29.9%"></i></span>29.9%</td>
+        <td class="num">56</td>
+      </tr>
+    
+      <tr>
+        <td class="num">1</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/956595774920220703/9497b970af5b27793f9d1d1dab9951b9.png?size=64" alt="" width="22" height="22" loading="lazy">L***</span></td>
+        <td class="num">42</td>
+        <td><span class="mini"><i style="width:15.1%"></i></span>15.1%</td>
+        <td class="num">37</td>
+      </tr>
+    
+      <tr>
+        <td class="num">6</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/261140107376066560/661618ac41fc9fa6226f120f9323c356.png?size=64" alt="" width="22" height="22" loading="lazy">Kline Trei***</span></td>
+        <td class="num">30</td>
+        <td><span class="mini"><i style="width:10.8%"></i></span>10.8%</td>
+        <td class="num">144</td>
+      </tr>
+    
+      <tr>
+        <td class="num">10</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/102561665400201216/6b599a0aa3cbecf7d7930bf9f4d92f38.png?size=64" alt="" width="22" height="22" loading="lazy">SeijiTat***</span></td>
+        <td class="num">23</td>
+        <td><span class="mini"><i style="width:8.3%"></i></span>8.3%</td>
+        <td class="num">53</td>
+      </tr>
+    
+      <tr>
+        <td class="num">4</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/968392283911258174/4ccc98ab042c345377e80d09180759e6.png?size=64" alt="" width="22" height="22" loading="lazy">Chr***</span></td>
+        <td class="num">21</td>
+        <td><span class="mini"><i style="width:7.6%"></i></span>7.6%</td>
+        <td class="num">30</td>
+      </tr>
+    
+      <tr>
+        <td class="num">7</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/85397673166782464/e5468b23c84a841dd61165ff81308c48.png?size=64" alt="" width="22" height="22" loading="lazy">〜ヌ***</span></td>
+        <td class="num">18</td>
+        <td><span class="mini"><i style="width:6.5%"></i></span>6.5%</td>
+        <td class="num">17</td>
+      </tr>
+    
+      <tr>
+        <td class="num">5</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/1232841472072749069/3e0af9c35c5e5b2e5fd7d0d0ecd7f102.png?size=64" alt="" width="22" height="22" loading="lazy">Nanay_***</span></td>
+        <td class="num">13</td>
+        <td><span class="mini"><i style="width:4.7%"></i></span>4.7%</td>
+        <td class="num">10</td>
+      </tr>
+    
+      <tr>
+        <td class="num">8</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/117412673620017157/cad8f02f5edd433513994b0094b79337.png?size=64" alt="" width="22" height="22" loading="lazy">Doirion Nightgu***</span></td>
+        <td class="num">8</td>
+        <td><span class="mini"><i style="width:2.9%"></i></span>2.9%</td>
+        <td class="num">13</td>
+      </tr>
+    
+      <tr>
+        <td class="num">12</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/765542023351762944/87c5fcdfe26757490720bba9fe20b191.png?size=64" alt="" width="22" height="22" loading="lazy">FrancoDiBa***</span></td>
+        <td class="num">8</td>
+        <td><span class="mini"><i style="width:2.9%"></i></span>2.9%</td>
+        <td class="num">59</td>
+      </tr>
+    
+      <tr>
+        <td class="num">15</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/833714936903237644/c9dddb392536d2cc357367ae945f0c86.png?size=64" alt="" width="22" height="22" loading="lazy">Hikikoca***</span></td>
+        <td class="num">4</td>
+        <td><span class="mini"><i style="width:1.4%"></i></span>1.4%</td>
+        <td class="num">43</td>
+      </tr>
+    
+      <tr>
+        <td class="num">17</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/930762343581880381/796fdad870d6058031f77637ff3fb25a.png?size=64" alt="" width="22" height="22" loading="lazy">Ren Amam***</span></td>
+        <td class="num">4</td>
+        <td><span class="mini"><i style="width:1.4%"></i></span>1.4%</td>
+        <td class="num">11</td>
+      </tr>
+    
+      <tr>
+        <td class="num">13</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/148474827857068032/1e707cd47772645be8c85c6b57a009cc.png?size=64" alt="" width="22" height="22" loading="lazy">🅶🅾🅳🅸🅴🍊ᴄ***</span></td>
+        <td class="num">3</td>
+        <td><span class="mini"><i style="width:1.1%"></i></span>1.1%</td>
+        <td class="num">51</td>
+      </tr>
+    
+      <tr>
+        <td class="num">18</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/412303121935761413/39dfd0c4273b24ab0dfcfac06f7954df.png?size=64" alt="" width="22" height="22" loading="lazy">ChibiCaptainGo***</span></td>
+        <td class="num">3</td>
+        <td><span class="mini"><i style="width:1.1%"></i></span>1.1%</td>
+        <td class="num">20</td>
+      </tr>
+    
+      <tr>
+        <td class="num">11</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/748409843752239164/b85690db6c789301d8c5290f93e9659d.png?size=64" alt="" width="22" height="22" loading="lazy">CyberDa***</span></td>
+        <td class="num">3</td>
+        <td><span class="mini"><i style="width:1.1%"></i></span>1.1%</td>
+        <td class="num">17</td>
+      </tr>
+    
+      <tr>
+        <td class="num">20</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/488188128268648469/f8684474cc9b185eae7e343a9e5b7aed.png?size=64" alt="" width="22" height="22" loading="lazy">Leilv***</span></td>
+        <td class="num">2</td>
+        <td><span class="mini"><i style="width:0.7%"></i></span>0.7%</td>
+        <td class="num">46</td>
+      </tr>
+    
+      <tr>
+        <td class="num">22</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/560629121864957982/08982330f0c6cdea4603c778b10670d4.png?size=64" alt="" width="22" height="22" loading="lazy">Va***</span></td>
+        <td class="num">2</td>
+        <td><span class="mini"><i style="width:0.7%"></i></span>0.7%</td>
+        <td class="num">18</td>
+      </tr>
+    
+      <tr>
+        <td class="num">16</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/623138089493200918/7e30c5c38077dbb9b6d24f748078ce6f.png?size=64" alt="" width="22" height="22" loading="lazy">kimstaralls***</span></td>
+        <td class="num">2</td>
+        <td><span class="mini"><i style="width:0.7%"></i></span>0.7%</td>
+        <td class="num">9</td>
+      </tr>
+    
+      <tr>
+        <td class="num">14</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/753940859178713229/befe75f241b5a98f13145f188dd5ffb7.png?size=64" alt="" width="22" height="22" loading="lazy">Crede***</span></td>
+        <td class="num">2</td>
+        <td><span class="mini"><i style="width:0.7%"></i></span>0.7%</td>
+        <td class="num">58</td>
+      </tr>
+    
+      <tr>
+        <td class="num">9</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/235312507546370048/5bcbd9b86d3e9d50d48f53b78930b51b.png?size=64" alt="" width="22" height="22" loading="lazy">L***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">0</td>
+      </tr>
+    
+      <tr>
+        <td class="num">25</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/335029325617430528/82ca76a6f7d6de263dec9c18d120dc8a.png?size=64" alt="" width="22" height="22" loading="lazy">Breaking M***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">14</td>
+      </tr>
+    
+      <tr>
+        <td class="num">19</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/345578113096482816/947c7725db58fc8d3f0e6d14939a412d.png?size=64" alt="" width="22" height="22" loading="lazy">Arturo Malu***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">10</td>
+      </tr>
+    
+      <tr>
+        <td class="num">23</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/442677601778008075/a_f826304c7867c5b7299ff532de62ad24.png?size=64" alt="" width="22" height="22" loading="lazy">Seish***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">17</td>
+      </tr>
+    
+      <tr>
+        <td class="num">21</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/465068776178843648/c2540b339583fd1009d0424ff5362f34.png?size=64" alt="" width="22" height="22" loading="lazy">53dd 64Bri***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">28</td>
+      </tr>
+    
+      <tr>
+        <td class="num">24</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/525315546263322644/f10761a6ca0b76c10aa06b9efa842b22.png?size=64" alt="" width="22" height="22" loading="lazy">NyruJa***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">14</td>
+      </tr>
+    
+      <tr>
+        <td class="num">2</td>
+        <td><span class="who"><img class="av" src="https://cdn.discordapp.com/avatars/580379779811770369/78d327bd49e2e94ddcb314c6c5a325af.png?size=64" alt="" width="22" height="22" loading="lazy">Ju***</span></td>
+        <td class="num">1</td>
+        <td><span class="mini"><i style="width:0.4%"></i></span>0.4%</td>
+        <td class="num">0</td>
+      </tr>
+    
+    </tbody>
+  </table>
+  <p class="note">Names are masked: the last three characters are hidden. Message text is never stored or published.</p>
+</section>
+
+<div class="row2">
+  <section class="card">
+    <h2>Words</h2>
+    <div class="cloud"><span style="font-size:1.95rem;opacity:1.00" title="26">christmas</span><span style="font-size:1.81rem;opacity:0.94" title="20">days</span><span style="font-size:1.73rem;opacity:0.91" title="17">left</span><span style="font-size:1.70rem;opacity:0.90" title="16">til</span><span style="font-size:1.44rem;opacity:0.80" title="8">merry</span><span style="font-size:1.44rem;opacity:0.80" title="8">new</span><span style="font-size:1.44rem;opacity:0.80" title="8">year</span><span style="font-size:1.40rem;opacity:0.78" title="7">happy</span><span style="font-size:1.30rem;opacity:0.75" title="5">rip</span><span style="font-size:1.30rem;opacity:0.75" title="5">their</span><span style="font-size:1.25rem;opacity:0.73" title="4">cds</span><span style="font-size:1.25rem;opacity:0.73" title="4">like</span><span style="font-size:1.25rem;opacity:0.73" title="4">one</span><span style="font-size:1.19rem;opacity:0.70" title="3">because</span><span style="font-size:1.19rem;opacity:0.70" title="3">both</span><span style="font-size:1.19rem;opacity:0.70" title="3">carbonalad</span><span style="font-size:1.19rem;opacity:0.70" title="3">check</span><span style="font-size:1.19rem;opacity:0.70" title="3">meow</span><span style="font-size:1.19rem;opacity:0.70" title="3">might</span><span style="font-size:1.19rem;opacity:0.70" title="3">migu</span><span style="font-size:1.19rem;opacity:0.70" title="3">prime</span><span style="font-size:1.19rem;opacity:0.70" title="3">stream</span><span style="font-size:1.19rem;opacity:0.70" title="3">that&#39;s</span><span style="font-size:1.19rem;opacity:0.70" title="3">thing</span><span style="font-size:1.19rem;opacity:0.70" title="3">yes</span><span style="font-size:1.12rem;opacity:0.67" title="2">album</span><span style="font-size:1.12rem;opacity:0.67" title="2">already</span><span style="font-size:1.12rem;opacity:0.67" title="2">app</span><span style="font-size:1.12rem;opacity:0.67" title="2">ass</span><span style="font-size:1.12rem;opacity:0.67" title="2">back</span><span style="font-size:1.12rem;opacity:0.67" title="2">bepis</span><span style="font-size:1.12rem;opacity:0.67" title="2">cosmatsu</span><span style="font-size:1.12rem;opacity:0.67" title="2">day</span><span style="font-size:1.12rem;opacity:0.67" title="2">disc</span><span style="font-size:1.12rem;opacity:0.67" title="2">distracted</span><span style="font-size:1.12rem;opacity:0.67" title="2">eve</span><span style="font-size:1.12rem;opacity:0.67" title="2">follow</span><span style="font-size:1.12rem;opacity:0.67" title="2">game</span><span style="font-size:1.12rem;opacity:0.67" title="2">get</span><span style="font-size:1.12rem;opacity:0.67" title="2">had</span><span style="font-size:1.12rem;opacity:0.67" title="2">happi</span><span style="font-size:1.12rem;opacity:0.67" title="2">has</span><span style="font-size:1.12rem;opacity:0.67" title="2">hours</span><span style="font-size:1.12rem;opacity:0.67" title="2">i&#39;d</span><span style="font-size:1.12rem;opacity:0.67" title="2">it&#39;ll</span><span style="font-size:1.12rem;opacity:0.67" title="2">lomi</span><span style="font-size:1.12rem;opacity:0.67" title="2">loms</span><span style="font-size:1.12rem;opacity:0.67" title="2">lot</span><span style="font-size:1.12rem;opacity:0.67" title="2">love</span><span style="font-size:1.12rem;opacity:0.67" title="2">media</span><span style="font-size:1.12rem;opacity:0.67" title="2">read</span><span style="font-size:1.12rem;opacity:0.67" title="2">right</span><span style="font-size:1.12rem;opacity:0.67" title="2">send</span><span style="font-size:1.12rem;opacity:0.67" title="2">shift</span><span style="font-size:1.12rem;opacity:0.67" title="2">singing</span><span style="font-size:1.12rem;opacity:0.67" title="2">songs</span><span style="font-size:1.12rem;opacity:0.67" title="2">spotify</span><span style="font-size:1.12rem;opacity:0.67" title="2">started</span><span style="font-size:1.12rem;opacity:0.67" title="2">too</span><span style="font-size:1.12rem;opacity:0.67" title="2">trying</span><span style="font-size:1.12rem;opacity:0.67" title="2">types</span><span style="font-size:1.12rem;opacity:0.67" title="2">want</span><span style="font-size:1.12rem;opacity:0.67" title="2">windows</span><span style="font-size:1.12rem;opacity:0.67" title="2">woof</span><span style="font-size:1.03rem;opacity:0.64" title="1">11am</span><span style="font-size:1.03rem;opacity:0.64" title="1">3hr</span><span style="font-size:1.03rem;opacity:0.64" title="1">9hrs</span><span style="font-size:1.03rem;opacity:0.64" title="1">accurate</span><span style="font-size:1.03rem;opacity:0.64" title="1">ace</span><span style="font-size:1.03rem;opacity:0.64" title="1">adhd</span><span style="font-size:1.03rem;opacity:0.64" title="1">advertise</span><span style="font-size:1.03rem;opacity:0.64" title="1">advertising</span><span style="font-size:1.03rem;opacity:0.64" title="1">after</span><span style="font-size:1.03rem;opacity:0.64" title="1">again</span><span style="font-size:1.03rem;opacity:0.64" title="1">albeit</span><span style="font-size:1.03rem;opacity:0.64" title="1">alley</span><span style="font-size:1.03rem;opacity:0.64" title="1">amazon</span><span style="font-size:1.03rem;opacity:0.64" title="1">angels</span><span style="font-size:1.03rem;opacity:0.64" title="1">another</span><span style="font-size:1.03rem;opacity:0.64" title="1">antra</span><span style="font-size:1.03rem;opacity:0.64" title="1">anyway</span><span style="font-size:1.03rem;opacity:0.64" title="1">apart</span><span style="font-size:1.03rem;opacity:0.64" title="1">apple&#39;s</span><span style="font-size:1.03rem;opacity:0.64" title="1">art</span><span style="font-size:1.03rem;opacity:0.64" title="1">attorney</span><span style="font-size:1.03rem;opacity:0.64" title="1">available</span><span style="font-size:1.03rem;opacity:0.64" title="1">away</span><span style="font-size:1.03rem;opacity:0.64" title="1">ayt</span><span style="font-size:1.03rem;opacity:0.64" title="1">baguio</span><span style="font-size:1.03rem;opacity:0.64" title="1">basically</span><span style="font-size:1.03rem;opacity:0.64" title="1">basta</span><span style="font-size:1.03rem;opacity:0.64" title="1">bean</span><span style="font-size:1.03rem;opacity:0.64" title="1">become</span><span style="font-size:1.03rem;opacity:0.64" title="1">bell</span><span style="font-size:1.03rem;opacity:0.64" title="1">blep</span><span style="font-size:1.03rem;opacity:0.64" title="1">blood</span><span style="font-size:1.03rem;opacity:0.64" title="1">bonus</span><span style="font-size:1.03rem;opacity:0.64" title="1">boss</span><span style="font-size:1.03rem;opacity:0.64" title="1">break</span><span style="font-size:1.03rem;opacity:0.64" title="1">brig</span><span style="font-size:1.03rem;opacity:0.64" title="1">brigade</span><span style="font-size:1.03rem;opacity:0.64" title="1">btw</span><span style="font-size:1.03rem;opacity:0.64" title="1">burnt</span><span style="font-size:1.03rem;opacity:0.64" title="1">busy</span><span style="font-size:1.03rem;opacity:0.64" title="1">button</span><span style="font-size:1.03rem;opacity:0.64" title="1">buying</span><span style="font-size:1.03rem;opacity:0.64" title="1">cadence</span><span style="font-size:1.03rem;opacity:0.64" title="1">certain</span><span style="font-size:1.03rem;opacity:0.64" title="1">checkup</span><span style="font-size:1.03rem;opacity:0.64" title="1">cheesecake</span><span style="font-size:1.03rem;opacity:0.64" title="1">chinese</span><span style="font-size:1.03rem;opacity:0.64" title="1">christ</span><span style="font-size:1.03rem;opacity:0.64" title="1">christmaaas</span><span style="font-size:1.03rem;opacity:0.64" title="1">christmassss</span><span style="font-size:1.03rem;opacity:0.64" title="1">cloud</span><span style="font-size:1.03rem;opacity:0.64" title="1">commercial</span><span style="font-size:1.03rem;opacity:0.64" title="1">compressed</span><span style="font-size:1.03rem;opacity:0.64" title="1">con</span><span style="font-size:1.03rem;opacity:0.64" title="1">context</span><span style="font-size:1.03rem;opacity:0.64" title="1">cosplay</span></div>
+  </section>
+  <section class="card">
+    <h2>Emojis</h2>
+    <div class="emojis">
+      <div><b>:lomi_padoru:</b><span>67</span></div><div><b>:lomi_bigaaaa:</b><span>7</span></div><div><b>:lomibowl:</b><span>6</span></div><div><b>:lheeze:</b><span>3</span></div><div><b>:lomikekw:</b><span>2</span></div><div><b>:thisisfine:</b><span>2</span></div><div><b>:angytype:</b><span>1</span></div><div><b>:lightstick1:</b><span>1</span></div><div><b>:lomibocchi:</b><span>1</span></div><div><b>:lomihearts:</b><span>1</span></div><div><b>:lomipog:</b><span>1</span></div><div><b>:lomiscrem:</b><span>1</span></div><div><b>:popcat:</b><span>1</span></div><div><b>:swat:</b><span>1</span></div>
+    </div>
+  </section>
+</div>
+
+
+<footer>
+  Generated 3 Jan 2027, 02:44 PST · times in the server's local timezone · message text is discarded after counting, only aggregate numbers are stored.<br>
+  Self-hosted with <a href="https://github.com/rpfilomeno/discord-stats">discord-stats</a> · build fb8e79d.
+</footer>
+</main>
+
+<script>
+(function(){
+  var t=document.getElementById('mt'),q=document.getElementById('q');
+  if(!t||!q)return;
+  var body=t.tBodies[0],rows=[].slice.call(body.rows),dir=-1,key=2;
+  function val(r,k){var c=r.cells[k].textContent.trim();var n=parseFloat(c.replace(/[^0-9.\-]/g,''));
+    return isNaN(n)?c.toLowerCase():n;}
+  function sort(k){dir=key===k?-dir:-1;key=k;
+    rows.sort(function(a,b){var x=val(a,k),y=val(b,k);
+      return (x>y?1:x<y?-1:0)*dir;});
+    rows.forEach(function(r){body.appendChild(r);});}
+  [].forEach.call(t.tHead.rows[0].cells,function(th){
+    th.addEventListener('click',function(){sort(+th.dataset.k);});});
+  q.addEventListener('input',function(){
+    var v=q.value.toLowerCase();
+    rows.forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(v)>-1?'':'none';});});
+})();
+</script>
+</body>
+</html>
+
+
